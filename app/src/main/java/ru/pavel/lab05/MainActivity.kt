@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 data class CatalogItem(val id: Int, val title: String, val category: String)
 data class ListUiState(val items: List<CatalogItem>, val query: String, val category: String, val loading: Boolean, val hasMore: Boolean)
 
+@OptIn(FlowPreview::class)
 class CatalogViewModel : ViewModel() {
     private val pageSize = 20
     private val maxItems = 180
