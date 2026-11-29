@@ -38,9 +38,9 @@ class CatalogViewModel : ViewModel() {
     private val category = MutableStateFlow("Все")
     private val loading = MutableStateFlow(false)
 
-    val uiState = combine(allItems, debouncedQuery, category, loading) { items, q, cat, isLoading ->
-        val filtered = items.filter { (cat == "Все" || it.category == cat) && it.title.contains(q, ignoreCase = true) }
-        ListUiState(filtered, q, cat, isLoading, items.size < maxItems)
+    val uiState = combine(allItems, query, debouncedQuery, category, loading) { items, currentQuery, filterQuery, cat, isLoading ->
+        val filtered = items.filter { (cat == "Все" || it.category == cat) && it.title.contains(filterQuery, ignoreCase = true) }
+        ListUiState(filtered, currentQuery, cat, isLoading, items.size < maxItems)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListUiState((1..100).map(::createItem), "", "Все", false, true))
 
     fun setQuery(value: String) { query.value = value }
@@ -76,7 +76,7 @@ fun CatalogScreen(vm: CatalogViewModel = viewModel()) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text("Список элементов", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
         OutlinedTextField(value = state.query, onValueChange = vm::setQuery, label = { Text("Поиск") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             categories.forEach { item ->
                 FilterChip(selected = state.category == item, onClick = { vm.setCategory(item) }, label = { Text(item) })
             }
